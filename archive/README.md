@@ -22,7 +22,6 @@ Contains all files related to the original OpenScale force monitoring system:
 ## 📁 fc2231-development/
 Contains FC2231 development files, prototypes, and test utilities:
 - `debug_gui_connection.py` - GUI connection debugging
-- `fc2231_arduino_sketch.ino` - Arduino sketch (complex version)
 - `fc2231_gui.py` - Full GUI with drift monitoring (had bugs)
 - `interactive_test.py` - Interactive testing utility
 - `simple_fc2231_gui.py` - Simplified GUI test
@@ -31,8 +30,7 @@ Contains FC2231 development files, prototypes, and test utilities:
 - `test_calibration.py` - Calibration testing
 - `test_csv_export.py` - CSV export testing
 - `working_fc2231_gui.py` - Working GUI version
-- `fc2231_simple/` - Simplified Arduino sketch folder
-- `FC2231_Force_Data_20250917_105732.csv` - Test export file
+- `fc2231_simple/` - Simplified Arduino sketch (prototype; the sketch to use is `arduino/fc2231_arduino_sketch/`)
 
 ## 🚀 Active System (Main Directory)
 The main directory now contains only the essential FC2231 terminal system:

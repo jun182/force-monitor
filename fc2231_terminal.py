@@ -60,7 +60,7 @@ class KawaiiFC2231Monitor:
             if len(parts) >= 9:
                 reading_num = parts[0]
                 voltage = float(parts[1])
-                temp = float(parts[3])
+                # parts[3] is a placeholder temperature (fixed 23.5 in the sketch, no sensor): ignored
                 timestamp = parts[8]
                 
                 # Apply our calibration
@@ -114,7 +114,6 @@ class KawaiiFC2231Monitor:
                         'Voltage(V)': smoothed_voltage,
                         'Force(N)': smoothed_force,
                         'Force(g)': self.last_force_g,
-                        'Temperature(°C)': temp,
                         'Status': status.replace('🌸 ', '').replace('⚖️  ', '').replace('💪 ', '').replace('🔥 ', '').replace('🔻 ', '')
                     })
                 
@@ -122,7 +121,7 @@ class KawaiiFC2231Monitor:
                 current_timestamp = time.time()
                 if current_timestamp - self.last_display_time >= 5.0:
                     # Display with kawaii aesthetics
-                    print(f"{reading_num:>7} | {smoothed_voltage:>6.3f}V | {status:<10} | {force_display}N | {self.last_force_g:>7.1f}g | {temp:>5.1f}° | {current_time}")
+                    print(f"{reading_num:>7} | {smoothed_voltage:>6.3f}V | {status:<10} | {force_display}N | {self.last_force_g:>7.1f}g | {current_time}")
                     self.last_display_time = current_timestamp
                 
                 return True
@@ -155,6 +154,8 @@ class KawaiiFC2231Monitor:
         # Collect calibration data from Arduino
         voltage_readings = []
         calibration_complete = False
+        arduino_tare = None
+        arduino_stdev = None
         start_time = time.time()
         
         print("📊 Collecting calibration data from Arduino...")
@@ -183,11 +184,13 @@ class KawaiiFC2231Monitor:
                                 elif part.startswith("StdDev="):
                                     arduino_stdev = float(part.split('=')[1].replace('V', ''))
                             
-                            print(f"   📊 Arduino tare: {arduino_tare:.4f}V")
-                            print(f"   📏 Arduino stability: ±{arduino_stdev:.4f}V")
+                            if arduino_tare is not None:
+                                print(f"   📊 Arduino tare: {arduino_tare:.4f}V")
+                            if arduino_stdev is not None:
+                                print(f"   📏 Arduino stability: ±{arduino_stdev:.4f}V")
                             
                             # Update our calibration
-                            if len(voltage_readings) >= 10:
+                            if len(voltage_readings) >= 5:
                                 new_calibration = self.cal_manager.perform_voltage_tare(voltage_readings)
                                 
                                 if self.cal_manager.save_calibration(new_calibration):
@@ -226,7 +229,7 @@ class KawaiiFC2231Monitor:
                 # Define CSV columns
                 fieldnames = [
                     'Reading#', 'DateTime', 'Time', 'Voltage(V)', 
-                    'Force(N)', 'Force(g)', 'Temperature(°C)', 'Status'
+                    'Force(N)', 'Force(g)', 'Status'
                 ]
                 
                 writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
@@ -278,6 +281,10 @@ def show_calibration_info(monitor):
     print(f"   ⚡ Tare voltage: {tare_voltage:>8.4f}V")
     print(f"   💪 Max force: {max_force:>8.1f}N ({monitor.cal_manager.force_to_grams(max_force):.0f}g)")
     print("   💡 Tip: Press 'c' during operation to recalibrate")
+    print("   ⚠️  Force values assume the full-scale range above. FC2231 sensors come in")
+    print("       10/25/50/100 lbf = 44.48/111.21/222.41/444.82 N (see the label on your")
+    print("       sensor) - set max_force_newtons in fc2231_calibration.json to match.")
+    print("       Tare only sets zero; force is NOT checked against a known weight.")
     print()
 
 def show_statistics(monitor):
@@ -311,7 +318,7 @@ def fc2231_monitor():
     print("            Press 'c' key during operation to recalibrate")
     print("            Press 'e' key to toggle CSV export recording")
     print("-" * 80)
-    print("Reading# | Voltage | Status     | Force(N) | Force(g) | Temp  | Time")
+    print("Reading# | Voltage | Status     | Force(N) | Force(g) | Time")
     print("-" * 80)
     
     calibration_request = False
@@ -359,7 +366,7 @@ def fc2231_monitor():
                         print("✅ Calibration complete! Resuming monitoring...")
                         show_calibration_info(monitor)
                         print("-" * 80)
-                        print("Reading# | Voltage | Status     | Force(N) | Force(g) | Temp  | Time")
+                        print("Reading# | Voltage | Status     | Force(N) | Force(g) | Time")
                         print("-" * 80)
                     else:
                         print("❌ Calibration failed. Resuming monitoring...")

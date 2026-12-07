@@ -1,5 +1,12 @@
 # 🌸 FC2231 Force Monitor System 🌸
 
+> **Note (v1.1, Dec 2026):** this guide was written during development in September 2025 and is partly out of date.
+> **README.md is the authoritative description of v1.1.** In particular: the GUI (`fc2231_gui.py`) is in `archive/` and was never
+> finished; the temperature value is a fixed placeholder (no temperature sensor) and is no longer shown or exported; the
+> 100 N full-scale value is not an FC2231 range (they come in 10/25/50/100 lbf), see the README; the Arduino sketch now lives
+> in `arduino/fc2231_arduino_sketch/`.
+
+
 ## Overview
 
 Complete Arduino-based force monitoring system for FC2231 amplified force sensors with kawaii Python interfaces, persistent calibration, and real-time data visualization.
@@ -40,7 +47,7 @@ OUT (Yellow)     →    A0 (Analog Pin 0)
 ## 🚀 Quick Start Guide
 
 ### Step 1: Upload Arduino Code
-1. Open `fc2231_arduino_sketch.ino` in Arduino IDE
+1. Open `arduino/fc2231_arduino_sketch/fc2231_arduino_sketch.ino` in Arduino IDE
 2. Connect Arduino Uno R3 via USB
 3. Select correct board and port
 4. Upload the sketch
@@ -80,7 +87,7 @@ python fc2231_gui.py
 
 **Sample Output:**
 ```
-Reading# | Voltage | Status     | Force(N) | Force(g) | Temp  | Time
+Reading# | Voltage | Status     | Force(N) | Force(g) | Time
 ----------------------------------------------------------------------
      1 |  0.523V | 🌸 ZERO    |   0.00N |     0.0g |  23.5° | 14:32:15
      2 |  2.156V | 💪 MEDIUM  |  41.40N |  4223.5g |  23.5° | 14:32:16
